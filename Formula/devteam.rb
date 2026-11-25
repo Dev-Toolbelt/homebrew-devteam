@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.49.1.tar.gz"
-  sha256 "03a89a8bebb73aa40b1812e2a3a5e6fa761069f5a32edd84d31503d3e0783fb9"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.50.3.tar.gz"
+  sha256 "5350bac9e86b2f188b8015db05a281082e8c09afcf8ded3b0e29bef22b1f7c99"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
@@ -47,17 +47,35 @@ class Devteam < Formula
   # python@3.12 when the file was written (2026-09), while homebrew-core's
   # python3 had moved to python@3.14 by the first real `brew install` of it.
   #
-  # This line is now the ONLY place the python version appears — `install`
-  # reads the version back off this dependency instead of repeating it, so the
-  # python Homebrew installs and the interpreter the shebang invokes cannot
-  # disagree. Nor is the drift against homebrew-core something a human has to
-  # remember to check: packaging/verify-formula-locally.sh parses this line,
-  # resolves `brew info python3`, and prints the two side by side on every run.
+  # The python@ line below is the ONLY place the python version appears —
+  # `install` reads the version back off that dependency instead of repeating
+  # it, so the python Homebrew installs and the interpreter the shebang invokes
+  # cannot disagree. Nor is the drift against homebrew-core something a human
+  # has to remember to check: packaging/verify-formula-locally.sh parses that
+  # line, resolves `brew info python3`, and prints the two side by side on
+  # every run.
+  #
+  # The others are the helper tools `devteam tools install` provisions everywhere else
+  # (ADR-0060). A formula cannot download into ~/.local/bin from its sandbox, so Homebrew
+  # installs them as dependencies instead; `tools install` then finds them on PATH and
+  # downloads nothing. graphify has no formula — the first `devteam bind` installs it into
+  # its own venv.
+  #
+  # Keep the list alphabetical: `brew audit` (FormulaAudit/DependencyOrder) fails the
+  # release's formula verification otherwise, and that skips the tap publish.
+  depends_on "ast-grep"
+  depends_on "fd"
+  depends_on "git-delta"
+  depends_on "gitleaks"
+  depends_on "jq"
   depends_on "python@3.14"
+  depends_on "ripgrep"
+  depends_on "semgrep"
+  depends_on "tokei"
 
   # The CLI enforces python 3.9+ itself (scripts/cli/devteam checks
   # sys.version_info before importing anything) and imports only the stdlib, so
-  # the runtime floor here is the dependency above, not a version check this
+  # the runtime floor here is the `python@` dependency above, not a version check this
   # formula duplicates.
 
   def install
@@ -78,6 +96,10 @@ class Devteam < Formula
     # CLI package itself needs.
     (libexec/"scripts/cli").install "scripts/cli/devteam"
     (libexec/"scripts/lib/devteam").install Dir["scripts/lib/devteam/*.py"]
+    # The sign-in script `devteam qa auth` runs on the project's Playwright (ADR-0054).
+    (libexec/"scripts/lib/devteam").install Dir["scripts/lib/devteam/*.mjs"]
+    # The pinned tool manifest `tools.py` reads as a sibling (ADR-0060).
+    (libexec/"scripts/lib/devteam").install Dir["scripts/lib/devteam/*.json"]
     (libexec/"scripts/lib/devteam/integrations").install Dir["scripts/lib/devteam/integrations/*.py"]
     # The compiled account identity; entitlement.py resolves it as a sibling of the package.
     (libexec/"scripts/lib").install "scripts/lib/auth-config.json"
@@ -87,6 +109,15 @@ class Devteam < Formula
     (libexec/"scripts/lib").install "scripts/lib/docs_root.py"
     (libexec/"scripts/lib").install "scripts/lib/index_lint.py"
     (libexec/"scripts/lib").install "scripts/lib/doc-layouts.json"
+    # Data files the package reads as its own siblings (detect, start, the command
+    # catalog, skills install, cred local).
+    (libexec/"scripts/lib").install "scripts/lib/command-map.json"
+    (libexec/"scripts/lib").install "scripts/lib/commands.json"
+    (libexec/"scripts/lib").install "scripts/lib/credentials-local-legacy-blanks.json"
+    (libexec/"scripts/lib").install "scripts/lib/credentials-local-template.json"
+    (libexec/"scripts/lib").install "scripts/lib/first-task.json"
+    (libexec/"scripts/lib").install "scripts/lib/global-skill-roots.json"
+    (libexec/"scripts/lib").install "scripts/lib/stack-signals.json"
 
     inreplace libexec/"scripts/cli/devteam",
               "#!/usr/bin/env python3",
