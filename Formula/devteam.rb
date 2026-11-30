@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.50.3.tar.gz"
-  sha256 "5350bac9e86b2f188b8015db05a281082e8c09afcf8ded3b0e29bef22b1f7c99"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.51.0.tar.gz"
+  sha256 "75a3b0e005c2211f2eaf5ba3fec5c03b91423f364d711277470ca8540aed7444"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
@@ -58,8 +58,8 @@ class Devteam < Formula
   # The others are the helper tools `devteam tools install` provisions everywhere else
   # (ADR-0060). A formula cannot download into ~/.local/bin from its sandbox, so Homebrew
   # installs them as dependencies instead; `tools install` then finds them on PATH and
-  # downloads nothing. graphify has no formula — the first `devteam bind` installs it into
-  # its own venv.
+  # downloads nothing. codegraph has no formula — the first `devteam bind` installs its pinned
+  # bundle under the tools home.
   #
   # Keep the list alphabetical: `brew audit` (FormulaAudit/DependencyOrder) fails the
   # release's formula verification otherwise, and that skips the tap publish.
@@ -101,6 +101,8 @@ class Devteam < Formula
     # The pinned tool manifest `tools.py` reads as a sibling (ADR-0060).
     (libexec/"scripts/lib/devteam").install Dir["scripts/lib/devteam/*.json"]
     (libexec/"scripts/lib/devteam/integrations").install Dir["scripts/lib/devteam/integrations/*.py"]
+    # The workflow definitions `workflow.py` reads from its own directory (ADR-0073).
+    (libexec/"scripts/lib/devteam/workflows").install Dir["scripts/lib/devteam/workflows/*.json"]
     # The compiled account identity; entitlement.py resolves it as a sibling of the package.
     (libexec/"scripts/lib").install "scripts/lib/auth-config.json"
     # Modules and data `devteam check` imports as top-level siblings of the package
