@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.55.0.tar.gz"
-  sha256 "5a96c232a3c8b99ed839be41bb560f50712819c0bed384fa4c07af5fe6a76056"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.55.1.tar.gz"
+  sha256 "f1b44a95046f78b7b7bf9583104ae50b6d7e9b3564fe2b2816587b6b953ffff9"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
@@ -121,6 +121,14 @@ class Devteam < Formula
     (libexec/"scripts/lib").install "scripts/lib/global-skill-roots.json"
     (libexec/"scripts/lib").install "scripts/lib/stack-signals.json"
 
+    # The few core files the CLI reads from a framework tree (the workflow project step's routing
+    # template, rule blocks and agent roster). The release tarball has the whole tree, but the CLI
+    # runs from here, so instruction_setup looks under scripts/core first.
+    (libexec/"scripts/core/skills/shared/auto-routing").install "skills/shared/auto-routing/SKILL.md"
+    (libexec/"scripts/core/templates/instruction-blocks").install "templates/instruction-blocks/pre-compact-auto-summary.md"
+    (libexec/"scripts/core/templates/instruction-blocks").install "templates/instruction-blocks/commit-rule.md"
+    (libexec/"scripts/core/agents").install Dir["agents/*.md"]
+
     inreplace libexec/"scripts/cli/devteam",
               "#!/usr/bin/env python3",
               "#!#{python3}"
@@ -141,6 +149,11 @@ class Devteam < Formula
     payload = JSON.parse(output)
 
     assert payload.key?("ok")
+
+    # The workflow definitions load only when the packaged core files are there (ADR-0093).
+    workflows = JSON.parse(shell_output("#{bin}/devteam workflow list --json"))
+    assert_empty workflows.fetch("problems", [])
+    refute_empty workflows.fetch("workflows")
     refute_path_exists testpath/"core"
     refute_path_exists testpath/"data"
   end
