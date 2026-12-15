@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.55.2.tar.gz"
-  sha256 "41b1ac8277b608c32be448895bbd7f795c0d16103c2a55f9f85ef0553802e302"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.56.0.tar.gz"
+  sha256 "a525334ce63d5dc76fe5a2a2a2b37163682f1b12b817b99bce92274960dd67f6"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
@@ -120,6 +120,7 @@ class Devteam < Formula
     (libexec/"scripts/lib").install "scripts/lib/first-task.json"
     (libexec/"scripts/lib").install "scripts/lib/global-skill-roots.json"
     (libexec/"scripts/lib").install "scripts/lib/stack-signals.json"
+    (libexec/"scripts/lib/cli-version.json").write "{\"version\":\"#{version}\"}\n"
 
     # The few core files the CLI reads from a framework tree (the workflow project step's routing
     # template, rule blocks and agent roster). The release tarball has the whole tree, but the CLI
