@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.57.0.tar.gz"
-  sha256 "161c10a83c57d60b3122673edfe4da19a418832af8f8129403fd5f55c4b5cf6c"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.58.0.tar.gz"
+  sha256 "3bc73d2eb55ca047d4897007a385e1b610bada18e1e9617220ddc7cb8c0712fb"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
@@ -105,12 +105,14 @@ class Devteam < Formula
     (libexec/"scripts/lib/devteam/workflows").install Dir["scripts/lib/devteam/workflows/*.json"]
     # The compiled account identity; entitlement.py resolves it as a sibling of the package.
     (libexec/"scripts/lib").install "scripts/lib/auth-config.json"
-    # Modules and data `devteam check` imports as top-level siblings of the package
-    # (check.py appends its own parent to sys.path): the docs layout resolver, its
-    # layout map, and the index lint's ADR filename rule.
+    # Modules the package imports as top-level siblings (it appends its own parent to
+    # sys.path): the docs layout resolver, the index lint, the design flow parsers and
+    # prompt recall, plus the layout map they read.
     (libexec/"scripts/lib").install "scripts/lib/docs_root.py"
     (libexec/"scripts/lib").install "scripts/lib/index_lint.py"
     (libexec/"scripts/lib").install "scripts/lib/doc-layouts.json"
+    (libexec/"scripts/lib").install "scripts/lib/design_flows.py"
+    (libexec/"scripts/lib").install "scripts/lib/recall.py"
     # Data files the package reads as its own siblings (detect, start, the command
     # catalog, skills install, cred local).
     (libexec/"scripts/lib").install "scripts/lib/command-map.json"
