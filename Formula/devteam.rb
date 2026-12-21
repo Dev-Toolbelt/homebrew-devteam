@@ -37,8 +37,8 @@ class Devteam < Formula
   # scripts/install.sh downloads at install time (see
   # scripts/install.sh's TARBALL_URL and scripts/lib/installer-fetch.sh), so
   # there is exactly one artifact shape to keep honest, not two.
-  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.58.0.tar.gz"
-  sha256 "3bc73d2eb55ca047d4897007a385e1b610bada18e1e9617220ddc7cb8c0712fb"
+  url "https://github.com/Dev-Toolbelt/dev-team-agents/archive/refs/tags/v2.59.0.tar.gz"
+  sha256 "dfce1b58591cbd641640c25ee11c1864edbe76ec0a99ca84cf07fac813c682f0"
   license "MIT"
   head "https://github.com/Dev-Toolbelt/dev-team-agents.git", branch: "main"
 
